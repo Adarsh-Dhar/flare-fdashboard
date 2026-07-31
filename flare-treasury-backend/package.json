@@ -6,13 +6,17 @@
   "type": "module",
   "scripts": {
     "start": "node src/index.js",
+    "server": "node src/server.js",
+    "server:dev": "node --watch src/server.js",
     "fetch-all": "node src/fetchAll.js",
     "list-registry": "node src/utils/listRegistryContracts.js",
     "dev": "node --watch src/index.js"
   },
   "dependencies": {
+    "cors": "^2.8.5",
     "dotenv": "^16.4.5",
-    "ethers": "^6.13.4"
+    "ethers": "^6.13.4",
+    "express": "^4.19.2"
   },
   "engines": {
     "node": ">=18"

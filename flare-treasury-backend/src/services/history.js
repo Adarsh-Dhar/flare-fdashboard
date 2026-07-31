@@ -11,7 +11,7 @@ import AssetManagerAbi from "../abis/AssetManager.json" with { type: "json" };
 // timeouts. We chunk large ranges automatically and merge the results.
 // ---------------------------------------------------------------------------
 
-const CHUNK_SIZE = 2000; // max blocks per getLogs request
+const CHUNK_SIZE = 25; // Coston2 RPC caps eth_getLogs at 30 blocks per request
 
 /**
  * Split a [fromBlock, toBlock] range into chunks of at most CHUNK_SIZE.
@@ -27,13 +27,21 @@ function blockRanges(from, to) {
 /**
  * Fetch all logs matching a filter across a potentially large block range,
  * splitting into CHUNK_SIZE chunks to respect RPC limits.
+ * Uses sequential batching to avoid overwhelming the RPC with parallel requests.
  */
 async function getLogsChunked(provider, filter, fromBlock, toBlock) {
   const ranges = blockRanges(fromBlock, toBlock);
-  const results = await Promise.all(
-    ranges.map((r) => provider.getLogs({ ...filter, fromBlock: r.from, toBlock: r.to }))
-  );
-  return results.flat();
+  const results = [];
+  // Process in batches of 10 parallel requests to avoid RPC rate limits
+  const BATCH_SIZE = 10;
+  for (let i = 0; i < ranges.length; i += BATCH_SIZE) {
+    const batch = ranges.slice(i, i + BATCH_SIZE);
+    const batchResults = await Promise.all(
+      batch.map((r) => provider.getLogs({ ...filter, fromBlock: r.from, toBlock: r.to }))
+    );
+    results.push(...batchResults.flat());
+  }
+  return results;
 }
 
 /**
@@ -47,7 +55,7 @@ async function getLogsChunked(provider, filter, fromBlock, toBlock) {
  *
  * @param {number} lookbackBlocks  How many blocks back to search (default: 10 000)
  */
-export async function getMintEvents(lookbackBlocks = 10_000) {
+export async function getMintEvents(lookbackBlocks = 500) {
   const provider = getProvider();
   const assetManagerAddress = await getAssetManagerAddress();
   const iface = new ethers.Interface(AssetManagerAbi);
@@ -88,7 +96,7 @@ export async function getMintEvents(lookbackBlocks = 10_000) {
  * @param {string} walletAddress   The redeemer address to filter by
  * @param {number} lookbackBlocks  How many blocks back to search (default: 10 000)
  */
-export async function getRedemptionEvents(walletAddress, lookbackBlocks = 10_000) {
+export async function getRedemptionEvents(walletAddress, lookbackBlocks = 500) {
   const provider = getProvider();
   const assetManagerAddress = await getAssetManagerAddress();
   const iface = new ethers.Interface(AssetManagerAbi);
@@ -132,7 +140,7 @@ export async function getRedemptionEvents(walletAddress, lookbackBlocks = 10_000
  * Fetch both mint and redemption history for a wallet in one call.
  * Returns { mints, redemptions, fromBlock, toBlock, lookbackBlocks }.
  */
-export async function getWalletHistory(walletAddress, lookbackBlocks = 10_000) {
+export async function getWalletHistory(walletAddress, lookbackBlocks = 500) {
   const provider = getProvider();
   const toBlock = await provider.getBlockNumber();
   const fromBlock = Math.max(0, toBlock - lookbackBlocks);
