@@ -1,0 +1,162 @@
+[
+  {
+    "inputs": [],
+    "name": "fAsset",
+    "outputs": [{ "internalType": "contract IERC20", "name": "", "type": "address" }],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "assetManagerController",
+    "outputs": [{ "internalType": "address", "name": "", "type": "address" }],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "getSettings",
+    "outputs": [
+      {
+        "components": [
+          { "internalType": "address", "name": "assetManagerController", "type": "address" },
+          { "internalType": "address", "name": "fAsset", "type": "address" },
+          { "internalType": "address", "name": "agentVaultFactory", "type": "address" },
+          { "internalType": "address", "name": "collateralPoolFactory", "type": "address" },
+          { "internalType": "address", "name": "collateralPoolTokenFactory", "type": "address" },
+          { "internalType": "string", "name": "poolTokenSuffix", "type": "string" },
+          { "internalType": "address", "name": "whitelist", "type": "address" },
+          { "internalType": "address", "name": "agentOwnerRegistry", "type": "address" },
+          { "internalType": "address", "name": "fdcVerification", "type": "address" },
+          { "internalType": "address payable", "name": "burnAddress", "type": "address" },
+          { "internalType": "address", "name": "priceReader", "type": "address" },
+          { "internalType": "uint8", "name": "assetDecimals", "type": "uint8" },
+          { "internalType": "uint8", "name": "assetMintingDecimals", "type": "uint8" },
+          { "internalType": "bytes32", "name": "chainId", "type": "bytes32" },
+          { "internalType": "uint32", "name": "averageBlockTimeMS", "type": "uint32" },
+          { "internalType": "uint32", "name": "mintingPoolHoldingsRequiredBIPS", "type": "uint32" },
+          { "internalType": "uint16", "name": "collateralReservationFeeBIPS", "type": "uint16" },
+          { "internalType": "uint64", "name": "assetUnitUBA", "type": "uint64" },
+          { "internalType": "uint64", "name": "assetMintingGranularityUBA", "type": "uint64" },
+          { "internalType": "uint64", "name": "lotSizeAMG", "type": "uint64" },
+          { "internalType": "uint16", "name": "minUnderlyingBackingBIPS", "type": "uint16" },
+          { "internalType": "bool", "name": "requireEOAAddressProof", "type": "bool" },
+          { "internalType": "uint64", "name": "mintingCapAMG", "type": "uint64" },
+          { "internalType": "uint64", "name": "underlyingBlocksForPayment", "type": "uint64" },
+          { "internalType": "uint64", "name": "underlyingSecondsForPayment", "type": "uint64" },
+          { "internalType": "uint16", "name": "redemptionFeeBIPS", "type": "uint16" },
+          { "internalType": "uint32", "name": "redemptionDefaultFactorVaultCollateralBIPS", "type": "uint32" },
+          { "internalType": "uint32", "name": "redemptionDefaultFactorPoolBIPS", "type": "uint32" },
+          { "internalType": "uint64", "name": "confirmationByOthersAfterSeconds", "type": "uint64" },
+          { "internalType": "uint128", "name": "confirmationByOthersRewardUSD5", "type": "uint128" },
+          { "internalType": "uint16", "name": "maxRedeemedTickets", "type": "uint16" },
+          { "internalType": "uint16", "name": "paymentChallengeRewardBIPS", "type": "uint16" },
+          { "internalType": "uint128", "name": "paymentChallengeRewardUSD5", "type": "uint128" },
+          { "internalType": "uint64", "name": "withdrawalWaitMinSeconds", "type": "uint64" },
+          { "internalType": "uint64", "name": "maxTrustedPriceAgeSeconds", "type": "uint64" },
+          { "internalType": "uint64", "name": "ccbTimeSeconds", "type": "uint64" },
+          { "internalType": "uint64", "name": "attestationWindowSeconds", "type": "uint64" },
+          { "internalType": "uint64", "name": "minUpdateRepeatTimeSeconds", "type": "uint64" },
+          { "internalType": "uint64", "name": "buybackCollateralFactorBIPS", "type": "uint64" },
+          { "internalType": "uint64", "name": "announcedUnderlyingConfirmationMinSeconds", "type": "uint64" },
+          { "internalType": "uint64", "name": "tokenInvalidationTimeMinSeconds", "type": "uint64" },
+          { "internalType": "uint32", "name": "vaultCollateralBuyForFlareFactorBIPS", "type": "uint32" },
+          { "internalType": "uint64", "name": "agentExitAvailableTimelockSeconds", "type": "uint64" },
+          { "internalType": "uint64", "name": "agentFeeChangeTimelockSeconds", "type": "uint64" },
+          { "internalType": "uint64", "name": "agentMintingCRChangeTimelockSeconds", "type": "uint64" },
+          { "internalType": "uint64", "name": "poolExitAndTopupChangeTimelockSeconds", "type": "uint64" },
+          { "internalType": "uint64", "name": "agentTimelockedOperationWindowSeconds", "type": "uint64" },
+          { "internalType": "uint32", "name": "collateralPoolTokenTimelockSeconds", "type": "uint32" },
+          { "internalType": "uint64", "name": "liquidationStepSeconds", "type": "uint64" },
+          { "internalType": "uint256[]", "name": "liquidationCollateralFactorBIPS", "type": "uint256[]" },
+          { "internalType": "uint256[]", "name": "liquidationFactorVaultCollateralBIPS", "type": "uint256[]" },
+          { "internalType": "uint64", "name": "diamondCutMinTimelockSeconds", "type": "uint64" },
+          { "internalType": "uint64", "name": "maxEmergencyPauseDurationSeconds", "type": "uint64" },
+          { "internalType": "uint64", "name": "emergencyPauseDurationResetAfterSeconds", "type": "uint64" },
+          { "internalType": "uint64", "name": "cancelCollateralReservationAfterSeconds", "type": "uint64" },
+          { "internalType": "uint16", "name": "rejectOrCancelCollateralReservationReturnFactorBIPS", "type": "uint16" },
+          { "internalType": "uint64", "name": "rejectRedemptionRequestWindowSeconds", "type": "uint64" },
+          { "internalType": "uint64", "name": "takeOverRedemptionRequestWindowSeconds", "type": "uint64" },
+          { "internalType": "uint32", "name": "rejectedRedemptionDefaultFactorVaultCollateralBIPS", "type": "uint32" },
+          { "internalType": "uint32", "name": "rejectedRedemptionDefaultFactorPoolBIPS", "type": "uint32" }
+        ],
+        "internalType": "struct AssetManagerSettings.Data",
+        "name": "",
+        "type": "tuple"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [{ "internalType": "uint256", "name": "_lots", "type": "uint256" }],
+    "name": "collateralReservationFee",
+    "outputs": [{ "internalType": "uint256", "name": "_reservationFeeNATWei", "type": "uint256" }],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "minimumRedeemAmountUBA",
+    "outputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      { "internalType": "uint256", "name": "_start", "type": "uint256" },
+      { "internalType": "uint256", "name": "_end", "type": "uint256" }
+    ],
+    "name": "getAvailableAgentsList",
+    "outputs": [
+      { "internalType": "address[]", "name": "_agents", "type": "address[]" },
+      { "internalType": "uint256", "name": "_totalLength", "type": "uint256" }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      { "indexed": true, "internalType": "address", "name": "agentVault", "type": "address" },
+      { "indexed": true, "internalType": "uint256", "name": "collateralReservationId", "type": "uint256" },
+      { "indexed": false, "internalType": "uint256", "name": "mintedAmountUBA", "type": "uint256" },
+      { "indexed": false, "internalType": "uint256", "name": "agentFeeUBA", "type": "uint256" },
+      { "indexed": false, "internalType": "uint256", "name": "poolFeeUBA", "type": "uint256" }
+    ],
+    "name": "MintingExecuted",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      { "indexed": true, "internalType": "address", "name": "agentVault", "type": "address" },
+      { "indexed": true, "internalType": "address", "name": "redeemer", "type": "address" },
+      { "indexed": true, "internalType": "uint256", "name": "requestId", "type": "uint256" },
+      { "indexed": false, "internalType": "string", "name": "paymentAddress", "type": "string" },
+      { "indexed": false, "internalType": "uint256", "name": "valueUBA", "type": "uint256" },
+      { "indexed": false, "internalType": "uint256", "name": "feeUBA", "type": "uint256" },
+      { "indexed": false, "internalType": "uint256", "name": "firstUnderlyingBlock", "type": "uint256" },
+      { "indexed": false, "internalType": "uint256", "name": "lastUnderlyingBlock", "type": "uint256" },
+      { "indexed": false, "internalType": "uint256", "name": "lastUnderlyingTimestamp", "type": "uint256" },
+      { "indexed": false, "internalType": "bytes32", "name": "paymentReference", "type": "bytes32" },
+      { "indexed": false, "internalType": "address", "name": "executor", "type": "address" },
+      { "indexed": false, "internalType": "uint256", "name": "executorFeeNatWei", "type": "uint256" }
+    ],
+    "name": "RedemptionRequested",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      { "indexed": true, "internalType": "address", "name": "agentVault", "type": "address" },
+      { "indexed": true, "internalType": "address", "name": "redeemer", "type": "address" },
+      { "indexed": true, "internalType": "uint64", "name": "requestId", "type": "uint64" },
+      { "indexed": false, "internalType": "bytes32", "name": "transactionHash", "type": "bytes32" },
+      { "indexed": false, "internalType": "uint256", "name": "redemptionAmountUBA", "type": "uint256" },
+      { "indexed": false, "internalType": "int256", "name": "spentUnderlyingUBA", "type": "int256" }
+    ],
+    "name": "RedemptionPerformed",
+    "type": "event"
+  }
+]

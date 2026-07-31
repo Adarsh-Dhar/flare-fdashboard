@@ -1,0 +1,20 @@
+{
+  "name": "flare-treasury-backend",
+  "version": "1.0.0",
+  "description": "Node.js backend that fetches FXRP wallet balance, FTSO price feeds, and FAssets data from Flare, then logs it. Built for the Flare Summer Signal hackathon (Interoperable Asset Products track).",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "fetch-all": "node src/fetchAll.js",
+    "list-registry": "node src/utils/listRegistryContracts.js",
+    "dev": "node --watch src/index.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "ethers": "^6.13.4"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
