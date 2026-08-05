@@ -10,7 +10,7 @@ import summaryRouter  from "./routes/summary.js";
 import networkRouter  from "./routes/network.js";
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 4000;
 
 // ── CORS ────────────────────────────────────────────────────────────────────
 // Accept requests from the Next.js dev server (3001 / any port) and
