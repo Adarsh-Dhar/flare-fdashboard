@@ -1,5 +1,9 @@
 import { Router } from "express";
-import { getAssetManagerSettings, getFxrpTokenAddress } from "../services/fassets.js";
+import {
+  getAssetManagerSettings,
+  getFxrpTokenAddress,
+  getRedemptionEstimate,
+} from "../services/fassets.js";
 
 const router = Router();
 
@@ -25,6 +29,27 @@ router.get("/token", async (_req, res, next) => {
   try {
     const tokenAddress = await getFxrpTokenAddress();
     res.json({ ok: true, data: { tokenAddress } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * GET /api/fassets/redemption-estimate?amount=123.45
+ * Estimates the lots needed, redemption fee, and reservation-fee reference
+ * for redeeming a given amount of FXRP back to XRP.
+ */
+router.get("/redemption-estimate", async (req, res, next) => {
+  try {
+    const amount = Number(req.query.amount);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      return res.status(400).json({
+        ok: false,
+        error: "Query param 'amount' must be a positive number.",
+      });
+    }
+    const estimate = await getRedemptionEstimate(amount);
+    res.json({ ok: true, data: estimate });
   } catch (err) {
     next(err);
   }

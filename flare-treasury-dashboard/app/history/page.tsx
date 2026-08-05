@@ -5,10 +5,12 @@ import { DashboardLayout } from '@/components/dashboard-layout'
 import { Card } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { AlertCircle, ExternalLink, Info } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { AlertCircle, Download, ExternalLink, Info } from 'lucide-react'
 import { getHistory } from '@/lib/api'
 import { formatHash, formatAddress, formatToken } from '@/lib/format'
-import { HistoryData } from '@/lib/types'
+import { toCSV, downloadCSV } from '@/lib/csv'
+import { HistoryData, MintRecord, RedemptionRecord } from '@/lib/types'
 import { useWallet } from '@/lib/wallet-context'
 
 export default function HistoryPage() {
@@ -45,6 +47,35 @@ export default function HistoryPage() {
 
   const explorerBase = 'https://coston2-explorer.flare.network'
 
+  const exportRedemptionsCSV = () => {
+    if (!history || history.redemptions.length === 0) return
+    const csv = toCSV<RedemptionRecord>(history.redemptions, [
+      'blockNumber',
+      'txHash',
+      'requestId',
+      'agentVault',
+      'redeemer',
+      'valueUBA',
+      'feeUBA',
+      'paymentAddress',
+    ])
+    downloadCSV('redemptions.csv', csv)
+  }
+
+  const exportMintsCSV = () => {
+    if (!history || history.mints.length === 0) return
+    const csv = toCSV<MintRecord>(history.mints, [
+      'blockNumber',
+      'txHash',
+      'agentVault',
+      'collateralReservationId',
+      'mintedAmountUBA',
+      'agentFeeUBA',
+      'poolFeeUBA',
+    ])
+    downloadCSV('mints.csv', csv)
+  }
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -73,6 +104,12 @@ export default function HistoryPage() {
           <TabsContent value="redemptions" className="space-y-4">
             {history && history.redemptions.length > 0 ? (
               <Card className="p-6 border-border overflow-x-auto">
+                <div className="flex justify-end mb-3">
+                  <Button variant="outline" size="sm" onClick={exportRedemptionsCSV}>
+                    <Download className="w-3.5 h-3.5 mr-1.5" />
+                    Export CSV
+                  </Button>
+                </div>
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border">
@@ -132,6 +169,12 @@ export default function HistoryPage() {
             </Alert>
             {history && history.mints.length > 0 ? (
               <Card className="p-6 border-border overflow-x-auto">
+                <div className="flex justify-end mb-3">
+                  <Button variant="outline" size="sm" onClick={exportMintsCSV}>
+                    <Download className="w-3.5 h-3.5 mr-1.5" />
+                    Export CSV
+                  </Button>
+                </div>
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border">
@@ -188,7 +231,7 @@ export default function HistoryPage() {
         {/* Info Panel */}
         <Card className="p-6 border-border bg-muted/30">
           <div className="flex items-start gap-4">
-            <Info className="w-5 h-5 text-accent mt-0.5 flex-shrink-0" />
+            <Info className="w-5 h-5 text-accent mt-0.5 shrink-0" />
             <div className="text-sm">
               <p className="font-medium mb-2">Data Scanning</p>
               <p className="text-muted-foreground">

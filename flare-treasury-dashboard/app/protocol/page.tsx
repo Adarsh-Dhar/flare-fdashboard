@@ -11,6 +11,7 @@ import { HelpCircle, Server } from 'lucide-react'
 import { getProtocolSettings } from '@/lib/api'
 import { formatPercent, formatBIPS, formatSecondsToHuman, formatUSD } from '@/lib/format'
 import { ProtocolSettings } from '@/lib/types'
+import { RedemptionCalculator } from '@/components/redemption-calculator'
 
 export default function ProtocolPage() {
   const [settings, setSettings] = useState<ProtocolSettings | null>(null)
@@ -190,6 +191,9 @@ export default function ProtocolPage() {
           </Accordion>
           </div>
         </Card>
+
+        {/* Redemption Calculator */}
+        <RedemptionCalculator />
 
         {/* Raw Data Card */}
         <Card className="p-6 border-border">

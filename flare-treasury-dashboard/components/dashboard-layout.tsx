@@ -55,6 +55,9 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             </div>
           </div>
         </main>
+        <p className="md:ml-64 text-[11px] text-muted-foreground text-center py-2">
+          Informational only — not financial advice.
+        </p>
       </div>
     )
   }
@@ -66,6 +69,9 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       <main className="md:ml-64 mt-16 px-4 md:px-6 py-6 max-w-7xl mx-auto">
         {children}
       </main>
+      <p className="md:ml-64 text-[11px] text-muted-foreground text-center py-2">
+        Informational only — not financial advice.
+      </p>
     </div>
   )
 }

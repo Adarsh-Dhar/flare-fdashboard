@@ -4,6 +4,7 @@ import {
   ProtocolSettings,
   HistoryData,
   NetworkInfo,
+  RedemptionEstimate,
 } from './types'
 
 // ---------------------------------------------------------------------------
@@ -193,6 +194,21 @@ export async function getProtocolSettings(): Promise<ProtocolSettings | null> {
     console.error('[api] getProtocolSettings:', err)
     return null
   }
+}
+
+/**
+ * Estimate the mechanics/cost of redeeming a given amount of FXRP.
+ * Unlike the other helpers above, this one rethrows on error instead of
+ * swallowing it — the redemption calculator is an interactive form and
+ * needs to surface validation errors (e.g. "amount must be positive")
+ * to the user rather than fail silently.
+ */
+export async function getRedemptionEstimate(
+  amountXrp: number
+): Promise<RedemptionEstimate> {
+  return apiFetch<RedemptionEstimate>(
+    `/fassets/redemption-estimate?amount=${encodeURIComponent(amountXrp)}` 
+  )
 }
 
 // ---------------------------------------------------------------------------

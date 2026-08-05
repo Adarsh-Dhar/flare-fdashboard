@@ -68,6 +68,17 @@ export interface ProtocolSettings {
   availableAgentCount: number
 }
 
+export interface RedemptionEstimate {
+  amountXrp: number
+  lots: number
+  meetsMinimum: boolean
+  minimumRedeemXrp: number
+  lotSizeXrp: number
+  redemptionFeeXrp: number
+  redemptionFeePct: number
+  reservationFeeForEquivalentLotsFlr: number
+}
+
 export interface MintRecord {
   type: 'mint'
   blockNumber: number

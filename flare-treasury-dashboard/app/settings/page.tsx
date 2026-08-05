@@ -15,11 +15,12 @@ const FEATURES = [
   'Live FTSO price feeds',
   'FAssets protocol parameters',
   'Mint/redemption history',
+  'Redemption cost calculator',
+  'CSV export for mint/redemption history',
 ]
 
 const COMING_SOON = [
   'Lending/LP position tracking',
-  'Redemption cost calculator',
   'Multisig/DAO treasury mode',
   'Price/yield history charts beyond session data',
 ]

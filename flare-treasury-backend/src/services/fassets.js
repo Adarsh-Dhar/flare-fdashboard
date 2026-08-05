@@ -173,3 +173,51 @@ export async function getRedemptionInfo(/* walletAddress */) {
       "fee and lot-size data from the AssetManager contract.",
   };
 }
+
+/**
+ * Estimate the cost/mechanics of redeeming a given amount of FXRP.
+ *
+ * Reuses the (cached) AssetManager settings for lot size / fee rates, then
+ * makes one live call for the collateral reservation fee at the specific
+ * lot count implied by `amountXrp` (that fee isn't linear in a way we can
+ * safely precompute, since Flare may adjust it live based on FLR price).
+ *
+ * @param {number} amountXrp  Amount of XRP the user wants to redeem
+ */
+export async function getRedemptionEstimate(amountXrp) {
+  const assetManager = await getAssetManagerFxrp();
+  const settings = await getAssetManagerSettings(); // cached, cheap
+
+  const amountUBA = ethers.parseUnits(
+    String(amountXrp),
+    settings.assetDecimals
+  );
+  const lotSizeUBA = BigInt(settings.lotSizeUBA);
+  const lots =
+    lotSizeUBA > 0n
+      ? Number((amountUBA + lotSizeUBA - 1n) / lotSizeUBA) // ceil division
+      : 0;
+  const meetsMinimum = amountUBA >= BigInt(settings.minimumRedeemAmountUBA);
+
+  const redemptionFeeUBA =
+    (amountUBA * BigInt(settings.redemptionFeeBIPS)) / 10000n;
+
+  const reservationFeeWei = await withRetry(() =>
+    assetManager.collateralReservationFee(lots || 1)
+  );
+
+  return {
+    amountXrp: Number(amountXrp),
+    lots,
+    meetsMinimum,
+    minimumRedeemXrp: settings.minimumRedeemFormatted,
+    lotSizeXrp: settings.lotSizeFormatted,
+    redemptionFeeXrp: Number(
+      ethers.formatUnits(redemptionFeeUBA, settings.assetDecimals)
+    ),
+    redemptionFeePct: settings.redemptionFeePct,
+    reservationFeeForEquivalentLotsFlr: Number(
+      ethers.formatEther(reservationFeeWei)
+    ),
+  };
+}

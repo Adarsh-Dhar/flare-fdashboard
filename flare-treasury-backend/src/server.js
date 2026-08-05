@@ -93,6 +93,7 @@ app.listen(PORT, () => {
   console.log("  GET /api/wallet/:address/fxrp");
   console.log("  GET /api/fassets/settings");
   console.log("  GET /api/fassets/token");
+  console.log("  GET /api/fassets/redemption-estimate?amount=123.45");
   console.log("  GET /api/history/:address        (?lookback=10000)");
   console.log("  GET /api/history/mints           (?lookback=10000)");
   console.log("  GET /api/history/redemptions/:address");
