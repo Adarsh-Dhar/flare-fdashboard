@@ -27,24 +27,24 @@ A full-stack web application for monitoring FXRP balances, FTSO price feeds, FAs
 
 ### Installation
 
-1. **Clone and install**:
+1. **Set up the backend**:
 ```bash
-pnpm install
+cd flare-treasury-backend
+npm install
+cp .env.example .env
+npm run server
 ```
 
-2. **Set up environment** (optional):
+2. **Set up the frontend**:
 ```bash
+cd flare-treasury-dashboard
+pnpm install
 cp .env.example .env.local
 ```
 
 3. **Run development server**:
 ```bash
-# Runs both backend (port 4000) and frontend (port 3000) concurrently
-pnpm dev
-
-# Or run separately:
-pnpm dev:backend    # Terminal 1 - Backend on port 4000
-pnpm dev:frontend   # Terminal 2 - Frontend on port 3000
+pnnpm dev
 ```
 
 4. **Open in browser**:
@@ -63,16 +63,16 @@ http://localhost:3000
 - **History** - Mint and redemption transaction history
 - **Settings** - Network info and feature roadmap
 
-### Backend (`server.js`)
+### Backend (`flare-treasury-backend/`)
 
-REST API endpoints:
+The real backend is located in the `flare-treasury-backend/` directory with these REST API endpoints:
 
-- `GET /api/health` - Health check
-- `GET /api/ftso-prices` - Fetch FTSO price feeds
-- `GET /api/fxrp-balance` - Get FXRP token balance for an address
-- `GET /api/portfolio` - Combined portfolio data (balance + prices)
-- `GET /api/protocol-data` - FAssets protocol parameters
-- `GET /api/history` - Mint/redemption events
+- `GET /api/network` - Network information and current block
+- `GET /api/prices` - Live FTSO price feeds
+- `GET /api/wallet/:address` - Wallet balances (FLR + FXRP)
+- `GET /api/fassets/settings` - FAssets protocol parameters
+- `GET /api/history/:address` - Mint and redemption events
+- `GET /api/summary/:address` - All-in-one wallet data
 
 **Query Parameters**:
 - `network` - `mainnet` or `coston2` (default: `coston2`)
@@ -83,27 +83,34 @@ REST API endpoints:
 **Example Requests**:
 
 ```bash
+# Get network info
+curl http://localhost:4000/api/network
+
 # Get prices
-curl "http://localhost:4000/api/ftso-prices?network=coston2&feeds=FLR/USD,XRP/USD,BTC/USD"
+curl http://localhost:4000/api/prices
 
-# Get FXRP balance
-curl "http://localhost:4000/api/fxrp-balance?network=coston2&address=0x..."
+# Get wallet data
+curl http://localhost:4000/api/wallet/0xYourAddress
 
-# Get portfolio
-curl "http://localhost:4000/api/portfolio?network=coston2&address=0x..."
-
-# Get protocol data
-curl "http://localhost:4000/api/protocol-data?network=coston2"
+# Get protocol settings
+curl http://localhost:4000/api/fassets/settings
 
 # Get history
-curl "http://localhost:4000/api/history?network=coston2&type=redemptions"
+curl "http://localhost:4000/api/history/0xYourAddress?lookback=10000"
 ```
 
 ## Environment Variables
 
+### Frontend (.env.local)
 ```env
-NEXT_PUBLIC_API_URL=http://localhost:4000/api    # Frontend API URL
+NEXT_PUBLIC_API_URL=http://localhost:4000/api    # Points to real backend
+```
+
+### Backend (.env)
+```env
+NETWORK=coston2                                   # Network: mainnet or coston2
 PORT=4000                                         # Backend server port
+WATCH_ADDRESS=0x...                               # Default wallet to monitor
 ```
 
 ## Deployment
@@ -117,27 +124,30 @@ pnpm build
 
 ### Backend (Node.js Server)
 
-Deploy `server.js` to any Node.js hosting:
+Deploy the real backend from `flare-treasury-backend/`:
 
 ```bash
-node server.js
+cd flare-treasury-backend
+npm run server
 ```
 
-Update `NEXT_PUBLIC_API_URL` environment variable to point to your backend URL.
+Update `NEXT_PUBLIC_API_URL` environment variable to point to your deployed backend URL.
 
-## API Improvements for Production
+## Data Sources
 
-The current backend API provides mock data for history and protocol settings. To use real on-chain data:
+The backend uses real on-chain data from Flare:
 
-1. **Connect to Flare RPC** - Replace mock data with actual smart contract calls
-2. **Add CORS** - Already configured, but may need adjustment for production domains
-3. **Add Rate Limiting** - Prevent abuse of price feed endpoints
-4. **Cache Responses** - Use Redis or similar for frequently accessed data
-5. **Add Authentication** - Optional: Add API key validation
+- **FTSO Price Feeds** - Live prices from FtsoV2 contract
+- **Wallet Balances** - Real FLR and FXRP balances from blockchain
+- **Protocol Settings** - Actual FAssets parameters from AssetManager contract
+- **Transaction History** - Real mint/redemption events from blockchain logs
+
+No mock data is used in the current implementation.
 
 ## Project Structure
 
 ```
+flare-treasury-dashboard/           # Frontend (Next.js)
 ├── app/
 │   ├── page.tsx              # Landing page
 │   ├── dashboard/
@@ -161,20 +171,40 @@ The current backend API provides mock data for history and protocol settings. To
 │   ├── api.ts                # API client functions
 │   ├── types.ts              # TypeScript interfaces
 │   ├── format.ts             # Formatting utilities
-│   └── utils.ts              # Helper functions
-├── server.js                 # Express backend server
+│   └── wallet-context.tsx    # Wallet state context
 ├── package.json
 └── tsconfig.json
+
+flare-treasury-backend/              # Backend (Express)
+├── src/
+│   ├── server.js            # Express server entry point
+│   ├── routes/              # API route handlers
+│   │   ├── network.js       # Network info
+│   │   ├── prices.js        # FTSO price feeds
+│   │   ├── wallet.js        # Wallet balances
+│   │   ├── fassets.js       # FAssets protocol data
+│   │   ├── history.js       # Transaction history
+│   │   └── summary.js       # Combined wallet data
+│   ├── services/            # Blockchain services
+│   │   ├── registry.js      # Contract registry
+│   │   ├── ftso.js          # FTSO price feeds
+│   │   ├── fassets.js       # FAssets contracts
+│   │   └── history.js       # Event log fetching
+│   ├── config/              # Configuration
+│   │   └── index.js         # Network settings
+│   └── abis/                # Smart contract ABIs
+├── .env                     # Backend configuration
+└── package.json
 ```
 
 ## Features & Roadmap
 
 ### Implemented ✅
-- FXRP & FLR balance tracking
-- Live FTSO price feeds
-- FAssets protocol parameters
-- Mint/redemption history (mock data)
-- Multi-network support
+- FXRP & FLR balance tracking (real blockchain data)
+- Live FTSO price feeds (on-chain data)
+- FAssets protocol parameters (smart contract data)
+- Mint/redemption history (blockchain events)
+- Multi-network support (mainnet + coston2)
 - Read-only address viewing
 - Real-time price history (session-based)
 
@@ -195,8 +225,8 @@ The current backend API provides mock data for history and protocol settings. To
 ## Troubleshooting
 
 **API Connection Failed**:
-- Ensure backend is running: `pnpm dev:backend`
-- Check `NEXT_PUBLIC_API_URL` in `.env.local`
+- Ensure backend is running: `cd flare-treasury-backend && npm run server`
+- Check `NEXT_PUBLIC_API_URL` in `.env.local` (should be `http://localhost:4000/api`)
 - Verify ports aren't blocked: 3000 (frontend), 4000 (backend)
 
 **RPC Connection Failed**:

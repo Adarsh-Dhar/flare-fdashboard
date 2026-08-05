@@ -1,13 +1,19 @@
 # Quick Start Guide
 
-Get the Flare Treasury Dashboard running in 2 minutes.
+Get the Flare Treasury Dashboard running in 5 minutes.
 
 ---
 
 ## ⚡ TL;DR
 
 ```bash
-cd /vercel/share/v0-project
+# Terminal 1: Start the real backend
+cd flare-treasury-backend
+npm install
+npm run server
+
+# Terminal 2: Start the frontend
+cd flare-treasury-dashboard
 pnpm install
 pnpm dev
 ```
@@ -25,28 +31,32 @@ Then open: **http://localhost:3000**
 
 ## Installation
 
-### 1. Install Dependencies
+### 1. Set Up the Backend
 ```bash
+cd flare-treasury-backend
+npm install
+cp .env.example .env
+npm run server
+```
+
+This starts the real Flare blockchain backend on port 4000.
+
+### 2. Set Up the Frontend
+```bash
+cd flare-treasury-dashboard
 pnpm install
 ```
 
-This installs:
-- Next.js, React, TypeScript
-- Express (backend)
-- Recharts (charts)
-- ethers.js (Web3)
-- Everything else needed
+The frontend is already configured to connect to `http://localhost:4000/api` via `.env.local`.
 
-### 2. Start Development Server
+### 3. Start Development Server
 ```bash
 pnpm dev
 ```
 
-This runs TWO servers concurrently:
-- **Backend**: http://localhost:4000
-- **Frontend**: http://localhost:3000
+This starts the Next.js frontend on port 3000.
 
-### 3. Open in Browser
+### 4. Open in Browser
 Navigate to: http://localhost:3000
 
 ---
@@ -92,15 +102,16 @@ Navigate to: http://localhost:3000
 
 ### Check Backend
 ```bash
-curl http://localhost:4000/api/health
+curl http://localhost:4000/api/network
+curl http://localhost:4000/api/prices
 ```
 
-Should return: `{"status":"ok",...}`
+Should return live blockchain data with real block numbers and prices.
 
 ### Check Frontend
 Open DevTools (F12) → Network tab → Go to /dashboard
 
-Should see requests to: `http://localhost:4000/api/portfolio`
+Should see requests to: `http://localhost:4000/api/wallet/:address`
 
 ### Check Auto-Refresh
 Watch the Network tab for ~30 seconds
@@ -125,8 +136,7 @@ PORT=3001 pnpm dev:frontend
 # Kill the process
 kill $(lsof -t -i:4000)
 
-# Or use different port
-PORT=5000 node server.js
+# Or change backend port in flare-treasury-backend/.env
 ```
 
 ### "Cannot connect to API"
@@ -159,16 +169,18 @@ PORT=5000 node server.js
 
 ---
 
-## Run Separately (If Needed)
+## Run Separately (Recommended)
 
 ### Terminal 1: Backend
 ```bash
-pnpm dev:backend
+cd flare-treasury-backend
+npm run server
 ```
 
 ### Terminal 2: Frontend
 ```bash
-pnpm dev:frontend
+cd flare-treasury-dashboard
+pnpm dev
 ```
 
 ---
@@ -184,8 +196,9 @@ pnpm build
 
 ### Backend (Any Node Host)
 ```bash
+cd flare-treasury-backend
 # Deploy to Railway, Render, DigitalOcean, etc.
-node server.js
+npm run server
 ```
 
 ---
@@ -193,26 +206,17 @@ node server.js
 ## Useful Commands
 
 ```bash
-# Start both servers
-pnpm dev
+# Frontend
+cd flare-treasury-dashboard
+pnpm dev          # Start Next.js dev server
+pnpm build        # Build for production
+pnpm start        # Run production build
+pnpm lint         # Run linter
 
-# Start only backend
-pnpm dev:backend
-
-# Start only frontend
-pnpm dev:frontend
-
-# Build for production
-pnpm build
-
-# Run production build
-pnpm start
-
-# Check for TypeScript errors
-pnpm exec tsc --noEmit
-
-# Run linter
-pnpm lint
+# Backend
+cd flare-treasury-backend
+npm run server    # Start Express backend
+npm start         # Start backend (same as server)
 ```
 
 ---
@@ -220,7 +224,7 @@ pnpm lint
 ## File Structure
 
 ```
-├── server.js                 ← Backend API
+flare-treasury-dashboard/
 ├── app/
 │   ├── page.tsx             ← Landing page
 │   ├── dashboard/           ← Portfolio dashboard
@@ -238,6 +242,14 @@ pnpm lint
 │   └── format.ts            ← Formatting utilities
 ├── package.json
 └── README.md
+
+flare-treasury-backend/
+├── src/
+│   ├── server.js            ← Real backend API
+│   ├── routes/              ← API routes
+│   └── services/            ← Blockchain services
+├── .env                     ← Configuration
+└── package.json
 ```
 
 ---
@@ -258,30 +270,30 @@ pnpm lint
    - Landing page: Paste Ethereum address
    - Click "View" to see public data
 
-2. **Switch networks**
-   - Settings page or landing page
-   - Select Mainnet or Coston2
-   - All pages update automatically
+2. **View live blockchain data**
+   - Dashboard shows real FLR/FXRP balances
+   - Prices page shows live FTSO feeds
+   - Protocol page shows real on-chain parameters
 
 3. **Auto-refresh**
    - Wait 30 seconds on dashboard
    - Watch DevTools Network tab
-   - New API calls appear automatically
+   - New API calls appear automatically with live data
 
-4. **Error handling**
-   - Turn off backend: `kill $(lsof -t -i:4000)`
-   - Dashboard still works with mock data
-   - Restart backend to see real data again
+4. **Check transaction history**
+   - History page shows real mint/redemption events
+   - Data comes from AssetManager contract events
 
 ---
 
 ## Next Steps
 
-1. ✅ Run `pnpm dev`
-2. ✅ Open http://localhost:3000
-3. ✅ Enter a wallet address
-4. ✅ Watch data load in real-time
-5. ✅ Read INTEGRATION_GUIDE.md for details
+1. ✅ Start backend: `cd flare-treasury-backend && npm run server`
+2. ✅ Start frontend: `cd flare-treasury-dashboard && pnpm dev`
+3. ✅ Open http://localhost:3000
+4. ✅ Enter a wallet address
+5. ✅ Watch real blockchain data load in real-time
+6. ✅ Read INTEGRATION_GUIDE.md for details
 
 ---
 
