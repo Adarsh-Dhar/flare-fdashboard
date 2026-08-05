@@ -8,12 +8,12 @@ import {
 
 // ---------------------------------------------------------------------------
 // Base URL — set via NEXT_PUBLIC_API_URL in .env.local
-// Falls back to localhost:3000 so local dev works without any env file.
+// Falls back to localhost:4000 (backend) so local dev works without any env file.
 // ---------------------------------------------------------------------------
 const API_BASE =
   typeof window !== 'undefined'
-    ? (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api')
-    : (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api')
+    ? (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api')
+    : (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api')
 
 // ---------------------------------------------------------------------------
 // Core fetch helper
