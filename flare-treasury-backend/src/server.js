@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
+import rateLimit from "express-rate-limit";
 
 import pricesRouter   from "./routes/prices.js";
 import walletRouter   from "./routes/wallet.js";
@@ -14,12 +15,15 @@ const PORT = process.env.PORT || 4000;
 
 // ── CORS ────────────────────────────────────────────────────────────────────
 // Accept requests from the Next.js dev server (3001 / any port) and
-// any deployed frontend domain set via FRONTEND_URL env var.
+// any deployed frontend domain(s) set via FRONTEND_URL env var.
+// FRONTEND_URL supports a comma-separated list so you can allow a Vercel
+// preview URL alongside a custom domain, e.g.:
+//   FRONTEND_URL=https://yourapp.vercel.app,https://yourdomain.com
 const allowedOrigins = [
   "http://localhost:3000",
   "http://localhost:3001",
   "http://localhost:3002",
-  process.env.FRONTEND_URL,
+  ...(process.env.FRONTEND_URL || "").split(",").map((s) => s.trim()).filter(Boolean),
 ].filter(Boolean);
 
 app.use(
@@ -35,6 +39,21 @@ app.use(
 
 // ── Middleware ──────────────────────────────────────────────────────────────
 app.use(express.json());
+
+// ── Rate limiting ───────────────────────────────────────────────────────────
+// Protects against a runaway frontend loop (or anything else) hammering the
+// API and, indirectly, the underlying RPC provider. 60 req/min/IP is
+// generous for a dashboard that polls every 30s but tight enough to stop
+// abuse.
+app.use(
+  rateLimit({
+    windowMs: 60_000,
+    max: 60,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { ok: false, error: "Too many requests, slow down." },
+  })
+);
 
 // ── Routes ──────────────────────────────────────────────────────────────────
 app.use("/api/prices",   pricesRouter);

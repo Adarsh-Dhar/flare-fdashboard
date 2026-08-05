@@ -3,6 +3,10 @@ import { getProvider, resolveAddress } from "./registry.js";
 import { REGISTRY_NAMES } from "../config/index.js";
 import AssetManagerAbi from "../abis/AssetManager.json" with { type: "json" };
 import ERC20Abi from "../abis/ERC20.json" with { type: "json" };
+import { withRetry } from "../utils/retry.js";
+import { cached } from "../utils/cache.js";
+
+const ASSET_MANAGER_SETTINGS_TTL_MS = 60 * 1000; // 60s — protocol params change rarely
 
 let _assetManagerFxrp;
 let _fxrpTokenAddress;
@@ -41,7 +45,7 @@ export async function getFxrpTokenAddress() {
  */
 export async function getFlrBalance(walletAddress) {
   const provider = getProvider();
-  const rawBalance = await provider.getBalance(walletAddress);
+  const rawBalance = await withRetry(() => provider.getBalance(walletAddress));
   const balance = Number(ethers.formatEther(rawBalance));
   return {
     wallet: walletAddress,
@@ -61,9 +65,9 @@ export async function getFxrpBalance(walletAddress) {
   const token = new ethers.Contract(tokenAddress, ERC20Abi, getProvider());
 
   const [rawBalance, decimals, symbol] = await Promise.all([
-    token.balanceOf(walletAddress),
-    token.decimals(),
-    token.symbol(),
+    withRetry(() => token.balanceOf(walletAddress)),
+    withRetry(() => token.decimals()),
+    withRetry(() => token.symbol()),
   ]);
 
   const balance = Number(ethers.formatUnits(rawBalance, decimals));
@@ -95,65 +99,67 @@ export async function getFxrpBalance(walletAddress) {
  * Reference: https://dev.flare.network/fassets/reference/IAssetManager
  */
 export async function getAssetManagerSettings() {
-  const assetManager = await getAssetManagerFxrp();
-  const s = await assetManager.getSettings();
+  return cached("assetManagerSettings", ASSET_MANAGER_SETTINGS_TTL_MS, async () => {
+    const assetManager = await getAssetManagerFxrp();
+    const s = await withRetry(() => assetManager.getSettings());
 
-  // lotSizeAMG is stored in AMG units; convert to UBA for human readability.
-  const lotSizeAMG = BigInt(s.lotSizeAMG);
-  const granularityUBA = BigInt(s.assetMintingGranularityUBA);
-  const lotSizeUBA = lotSizeAMG * granularityUBA;
+    // lotSizeAMG is stored in AMG units; convert to UBA for human readability.
+    const lotSizeAMG = BigInt(s.lotSizeAMG);
+    const granularityUBA = BigInt(s.assetMintingGranularityUBA);
+    const lotSizeUBA = lotSizeAMG * granularityUBA;
 
-  // mintingCapAMG == 0 means no cap.
-  const mintingCapAMG = BigInt(s.mintingCapAMG);
-  const mintingCapUBA = mintingCapAMG === 0n ? null : mintingCapAMG * granularityUBA;
+    // mintingCapAMG == 0 means no cap.
+    const mintingCapAMG = BigInt(s.mintingCapAMG);
+    const mintingCapUBA = mintingCapAMG === 0n ? null : mintingCapAMG * granularityUBA;
 
-  const assetDecimals = Number(s.assetDecimals);
+    const assetDecimals = Number(s.assetDecimals);
 
-  // Minimun redeemable amount (separate getter, more precise than lot size).
-  const minRedeemRaw = await assetManager.minimumRedeemAmountUBA();
-  const minRedeemUBA = Number(ethers.formatUnits(minRedeemRaw, assetDecimals));
+    // Minimun redeemable amount (separate getter, more precise than lot size).
+    const minRedeemRaw = await withRetry(() => assetManager.minimumRedeemAmountUBA());
+    const minRedeemUBA = Number(ethers.formatUnits(minRedeemRaw, assetDecimals));
 
-  // Collateral reservation fee for 1 lot (gives a concrete fee estimate).
-  const reservationFeeWei = await assetManager.collateralReservationFee(1);
-  const reservationFeeFlr = Number(ethers.formatEther(reservationFeeWei));
+    // Collateral reservation fee for 1 lot (gives a concrete fee estimate).
+    const reservationFeeWei = await withRetry(() => assetManager.collateralReservationFee(1));
+    const reservationFeeFlr = Number(ethers.formatEther(reservationFeeWei));
 
-  // Available agent count (first-page query, gives a quick liquidity signal).
-  const [, totalAgents] = await assetManager.getAvailableAgentsList(0, 0);
+    // Available agent count (first-page query, gives a quick liquidity signal).
+    const [, totalAgents] = await withRetry(() => assetManager.getAvailableAgentsList(0, 0));
 
-  return {
-    // Lot / unit sizes
-    lotSizeUBA: lotSizeUBA.toString(),
-    lotSizeFormatted: Number(ethers.formatUnits(lotSizeUBA, assetDecimals)),
-    assetDecimals,
-    assetMintingGranularityUBA: granularityUBA.toString(),
+    return {
+      // Lot / unit sizes
+      lotSizeUBA: lotSizeUBA.toString(),
+      lotSizeFormatted: Number(ethers.formatUnits(lotSizeUBA, assetDecimals)),
+      assetDecimals,
+      assetMintingGranularityUBA: granularityUBA.toString(),
 
-    // Fees (in basis points; divide by 100 to get %)
-    redemptionFeeBIPS: Number(s.redemptionFeeBIPS),
-    redemptionFeePct: Number(s.redemptionFeeBIPS) / 100,
-    collateralReservationFeeBIPS: Number(s.collateralReservationFeeBIPS),
-    collateralReservationFeePct: Number(s.collateralReservationFeeBIPS) / 100,
-    reservationFeeFor1LotFlr: reservationFeeFlr,
+      // Fees (in basis points; divide by 100 to get %)
+      redemptionFeeBIPS: Number(s.redemptionFeeBIPS),
+      redemptionFeePct: Number(s.redemptionFeeBIPS) / 100,
+      collateralReservationFeeBIPS: Number(s.collateralReservationFeeBIPS),
+      collateralReservationFeePct: Number(s.collateralReservationFeeBIPS) / 100,
+      reservationFeeFor1LotFlr: reservationFeeFlr,
 
-    // Minimum redemption
-    minimumRedeemAmountUBA: minRedeemRaw.toString(),
-    minimumRedeemFormatted: minRedeemUBA,
+      // Minimum redemption
+      minimumRedeemAmountUBA: minRedeemRaw.toString(),
+      minimumRedeemFormatted: minRedeemUBA,
 
-    // Minting cap (null = unlimited)
-    mintingCapAMG: mintingCapAMG.toString(),
-    mintingCapUBA: mintingCapUBA ? mintingCapUBA.toString() : "unlimited",
-    mintingCapFormatted: mintingCapUBA
-      ? Number(ethers.formatUnits(mintingCapUBA, assetDecimals))
-      : null,
+      // Minting cap (null = unlimited)
+      mintingCapAMG: mintingCapAMG.toString(),
+      mintingCapUBA: mintingCapUBA ? mintingCapUBA.toString() : "unlimited",
+      mintingCapFormatted: mintingCapUBA
+        ? Number(ethers.formatUnits(mintingCapUBA, assetDecimals))
+        : null,
 
-    // Liquidation / safety parameters
-    ccbTimeSeconds: Number(s.ccbTimeSeconds),
-    liquidationCollateralFactorBIPS: s.liquidationCollateralFactorBIPS.map(Number),
-    liquidationFactorVaultCollateralBIPS: s.liquidationFactorVaultCollateralBIPS.map(Number),
-    underlyingSecondsForPayment: Number(s.underlyingSecondsForPayment),
+      // Liquidation / safety parameters
+      ccbTimeSeconds: Number(s.ccbTimeSeconds),
+      liquidationCollateralFactorBIPS: s.liquidationCollateralFactorBIPS.map(Number),
+      liquidationFactorVaultCollateralBIPS: s.liquidationFactorVaultCollateralBIPS.map(Number),
+      underlyingSecondsForPayment: Number(s.underlyingSecondsForPayment),
 
-    // Agent liquidity signal
-    availableAgentCount: Number(totalAgents),
-  };
+      // Agent liquidity signal
+      availableAgentCount: Number(totalAgents),
+    };
+  });
 }
 
 /**

@@ -2,6 +2,7 @@ import { ethers } from "ethers";
 import { getProvider } from "./registry.js";
 import { getAssetManagerAddress } from "./fassets.js";
 import AssetManagerAbi from "../abis/AssetManager.json" with { type: "json" };
+import { withRetry } from "../utils/retry.js";
 
 // ---------------------------------------------------------------------------
 // Historical event log fetching via eth_getLogs (Option A from the spec).
@@ -28,6 +29,9 @@ function blockRanges(from, to) {
  * Fetch all logs matching a filter across a potentially large block range,
  * splitting into CHUNK_SIZE chunks to respect RPC limits.
  * Uses sequential batching to avoid overwhelming the RPC with parallel requests.
+ * This is the call site most likely to flake (dozens of getLogs calls per
+ * request), so each individual call is retried with backoff before the
+ * whole request is allowed to fail.
  */
 async function getLogsChunked(provider, filter, fromBlock, toBlock) {
   const ranges = blockRanges(fromBlock, toBlock);
@@ -37,7 +41,9 @@ async function getLogsChunked(provider, filter, fromBlock, toBlock) {
   for (let i = 0; i < ranges.length; i += BATCH_SIZE) {
     const batch = ranges.slice(i, i + BATCH_SIZE);
     const batchResults = await Promise.all(
-      batch.map((r) => provider.getLogs({ ...filter, fromBlock: r.from, toBlock: r.to }))
+      batch.map((r) =>
+        withRetry(() => provider.getLogs({ ...filter, fromBlock: r.from, toBlock: r.to }))
+      )
     );
     results.push(...batchResults.flat());
   }

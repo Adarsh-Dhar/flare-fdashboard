@@ -73,6 +73,11 @@ export default function Dashboard() {
     { name: 'FXRP', value: portfolio.fxrp.usdValue ?? 0 },
   ] : []
 
+  // A fresh/unfamiliar wallet has a portfolio object but $0 across the
+  // board — render an empty state instead of feeding Recharts an
+  // all-zero pie, which draws a broken-looking ring rather than a message.
+  const hasHoldings = Boolean(portfolio && (portfolio.totalUsd ?? 0) > 0)
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -128,7 +133,7 @@ export default function Dashboard() {
           {/* Allocation */}
           <Card className="p-6 border-border">
             <h2 className="text-lg font-bold mb-4">Asset Allocation</h2>
-            {portfolio ? (
+            {hasHoldings ? (
               <ResponsiveContainer width="100%" height={300}>
                 <PieChart>
                   <Pie
@@ -148,8 +153,11 @@ export default function Dashboard() {
                 </PieChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-[300px] flex items-center justify-center text-muted-foreground text-sm">
-                No data
+              <div className="h-[300px] flex flex-col items-center justify-center text-center gap-2">
+                <Wallet className="w-10 h-10 text-muted-foreground opacity-50" />
+                <p className="text-muted-foreground text-sm">
+                  {portfolio ? 'No holdings yet on this address' : 'No data'}
+                </p>
               </div>
             )}
           </Card>

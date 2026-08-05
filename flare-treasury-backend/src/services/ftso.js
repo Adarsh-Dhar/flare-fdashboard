@@ -2,6 +2,10 @@ import { ethers } from "ethers";
 import { getProvider, resolveAddress } from "./registry.js";
 import { REGISTRY_NAMES, FEED_IDS } from "../config/index.js";
 import FtsoV2Abi from "../abis/FtsoV2.json" with { type: "json" };
+import { withRetry } from "../utils/retry.js";
+import { cached } from "../utils/cache.js";
+
+const PRICE_TTL_MS = 10 * 1000; // 10s — prices update frequently but a few seconds of staleness is fine
 
 let _ftsoV2;
 
@@ -32,22 +36,26 @@ export async function getFeedPrice(feedSymbol) {
     throw new Error(`Unknown feed symbol "${feedSymbol}". Add it to FEED_IDS in config.`);
   }
 
-  const ftsoV2 = await getFtsoV2Contract();
+  return cached(`price:${feedSymbol}`, PRICE_TTL_MS, async () => {
+    const ftsoV2 = await getFtsoV2Contract();
 
-  // staticCall simulates the call without sending a real transaction --
-  // this is how you "read" a payable function for free.
-  const [value, decimals, timestamp] = await ftsoV2.getFeedById.staticCall(feedId);
+    // staticCall simulates the call without sending a real transaction --
+    // this is how you "read" a payable function for free.
+    const [value, decimals, timestamp] = await withRetry(() =>
+      ftsoV2.getFeedById.staticCall(feedId)
+    );
 
-  const price = Number(value) / 10 ** Number(decimals);
+    const price = Number(value) / 10 ** Number(decimals);
 
-  return {
-    symbol: feedSymbol,
-    price,
-    decimals: Number(decimals),
-    rawValue: value.toString(),
-    timestamp: Number(timestamp),
-    timestampISO: new Date(Number(timestamp) * 1000).toISOString(),
-  };
+    return {
+      symbol: feedSymbol,
+      price,
+      decimals: Number(decimals),
+      rawValue: value.toString(),
+      timestamp: Number(timestamp),
+      timestampISO: new Date(Number(timestamp) * 1000).toISOString(),
+    };
+  });
 }
 
 /**
