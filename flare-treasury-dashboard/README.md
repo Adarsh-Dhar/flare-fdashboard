@@ -226,8 +226,8 @@ flare-treasury-backend/              # Backend (Express)
 
 **API Connection Failed**:
 - Ensure backend is running: `cd flare-treasury-backend && npm run server`
-- Check `NEXT_PUBLIC_API_URL` in `.env.local` (should be `http://localhost:4000/api`)
-- Verify ports aren't blocked: 3000 (frontend), 4000 (backend)
+- Check `NEXT_PUBLIC_API_URL` in `.env.local` (should be `http://localhost:3000/api`)
+- Verify ports aren't blocked: 3001 (frontend), 3000 (backend)
 
 **RPC Connection Failed**:
 - Check Flare RPC endpoints:

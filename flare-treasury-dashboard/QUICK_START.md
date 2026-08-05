@@ -10,11 +10,13 @@ Get the Flare Treasury Dashboard running in 5 minutes.
 # Terminal 1: Start the real backend
 cd flare-treasury-backend
 npm install
+cp .env.example .env
 npm run server
 
 # Terminal 2: Start the frontend
 cd flare-treasury-dashboard
 pnpm install
+cp .env.example .env.local
 pnpm dev
 ```
 
@@ -45,6 +47,7 @@ This starts the real Flare blockchain backend on port 4000.
 ```bash
 cd flare-treasury-dashboard
 pnpm install
+cp .env.example .env.local
 ```
 
 The frontend is already configured to connect to `http://localhost:4000/api` via `.env.local`.
@@ -128,7 +131,7 @@ Should see new API calls automatically every 30 seconds
 kill $(lsof -t -i:3000)
 
 # Or use different port
-PORT=3001 pnpm dev:frontend
+PORT=3001 pnpm dev
 ```
 
 ### "Port 4000 in use"
@@ -140,7 +143,7 @@ kill $(lsof -t -i:4000)
 ```
 
 ### "Cannot connect to API"
-1. Check backend is running: `curl http://localhost:4000/api/health`
+1. Check backend is running: `curl http://localhost:4000/api/network`
 2. Check frontend env: `NEXT_PUBLIC_API_URL=http://localhost:4000/api`
 3. Check browser console for errors (DevTools → Console)
 
@@ -257,10 +260,6 @@ flare-treasury-backend/
 ## Documentation
 
 - **README.md** - Full project overview
-- **INTEGRATION_GUIDE.md** - Technical deep dive
-- **API_EXAMPLE.md** - Code examples
-- **CHANGES.md** - Complete changelog
-- **BACKEND_INTEGRATION_SUMMARY.md** - Integration overview
 
 ---
 
