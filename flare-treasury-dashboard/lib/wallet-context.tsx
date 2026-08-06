@@ -114,9 +114,11 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     const storedChain   = localStorage.getItem('wallet-chainId')
 
     if (storedMode === 'readonly' && storedAddress) {
-      setAddress(storedAddress)
-      setMode('readonly')
-      setChainId(storedChain ? Number(storedChain) : null)
+      setTimeout(() => {
+        setAddress(storedAddress)
+        setMode('readonly')
+        setChainId(storedChain ? Number(storedChain) : null)
+      }, 0)
       return
     }
 

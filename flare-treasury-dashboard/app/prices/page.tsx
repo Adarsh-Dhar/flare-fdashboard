@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { DashboardLayout } from '@/components/dashboard-layout'
 import { StatCard, SkeletonCard } from '@/components/stat-card'
 import { Card } from '@/components/ui/card'
@@ -14,6 +14,8 @@ export default function PricesPage() {
   const [prices, setPrices] = useState<PriceData[]>([])
   const [priceHistory, setPriceHistory] = useState<Map<string, number[]>>(new Map())
   const [loading, setLoading] = useState(true)
+  const [now, setNow] = useState(() => Date.now())
+  const intervalRef = useRef<NodeJS.Timeout | null>(null)
 
   useEffect(() => {
     const fetchData = async () => {
@@ -40,7 +42,11 @@ export default function PricesPage() {
 
     fetchData()
     const interval = setInterval(fetchData, 15000)
-    return () => clearInterval(interval)
+    intervalRef.current = setInterval(() => setNow(Date.now()), 1000)
+    return () => {
+      clearInterval(interval)
+      if (intervalRef.current) clearInterval(intervalRef.current)
+    }
   }, [])
 
   if (loading && prices.length === 0) {
@@ -81,7 +87,7 @@ export default function PricesPage() {
                 <TrendingUp className="w-5 h-5 text-accent" />
               </div>
               <p className="text-xs text-muted-foreground">
-                Updated {Math.round((Date.now() - price.timestamp * 1000) / 1000)}s ago
+                Updated {Math.round((now - price.timestamp * 1000) / 1000)}s ago
               </p>
             </Card>
           ))}

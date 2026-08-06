@@ -50,10 +50,18 @@ export default function Dashboard() {
   }, [address])
 
   useEffect(() => {
-    fetchData()
-    const interval = setInterval(fetchData, 30_000)
-    return () => clearInterval(interval)
-  }, [fetchData])
+    let mounted = true
+    const loadData = async () => {
+      if (mounted) await fetchData()
+    }
+    loadData()
+    const interval = setInterval(loadData, 30_000)
+    return () => {
+      mounted = false
+      clearInterval(interval)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [address])
 
   if (!portfolio && loading) {
     return (

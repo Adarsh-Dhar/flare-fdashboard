@@ -31,8 +31,14 @@ export default function HistoryPage() {
   }, [address])
 
   useEffect(() => {
-    fetchData()
-  }, [fetchData])
+    let mounted = true
+    const loadData = async () => {
+      if (mounted) await fetchData()
+    }
+    loadData()
+    return () => { mounted = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [address])
 
   if (loading && !history) {
     return (
