@@ -29,7 +29,41 @@ export default function Page() {
 
   // Detect MetaMask on mount (client-only)
   useEffect(() => {
-    setMetaMaskAvailable(typeof window !== 'undefined' && !!(window as any).ethereum)
+    const checkMetaMask = () => {
+      const isClient = typeof window !== 'undefined'
+      if (!isClient) return
+
+      const eth = (window as any).ethereum
+      const web3 = (window as any).web3
+
+      // Check for MetaMask specifically or any Ethereum provider
+      const hasEthereum = !!(eth || web3)
+      setMetaMaskAvailable(hasEthereum)
+
+      // Debug logging
+      console.log('MetaMask detection:', {
+        isClient,
+        hasEthereum,
+        ethereum: eth,
+        isMetaMask: eth?.isMetaMask,
+        web3: web3,
+        providerCount: eth?.providers?.length,
+        allWindowKeys: Object.keys(window).filter(k => k.toLowerCase().includes('eth') || k.toLowerCase().includes('web3'))
+      })
+    }
+
+    // Check immediately
+    checkMetaMask()
+
+    // Also check after a short delay in case MetaMask injects slowly
+    const timeout = setTimeout(checkMetaMask, 500)
+    // And another check after 1 second
+    const timeout2 = setTimeout(checkMetaMask, 1000)
+
+    return () => {
+      clearTimeout(timeout)
+      clearTimeout(timeout2)
+    }
   }, [])
 
   // If already connected/watching, go straight to dashboard

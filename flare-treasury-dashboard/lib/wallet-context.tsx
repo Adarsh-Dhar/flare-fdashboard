@@ -79,7 +79,31 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
 
   const getEthereum = () => {
     if (typeof window === 'undefined') return null
-    return (window as any).ethereum ?? null
+    const eth = (window as any).ethereum
+    if (!eth) return null
+
+    // Debug logging
+    console.log('getEthereum called:', {
+      hasEthereum: !!eth,
+      isMetaMask: eth.isMetaMask,
+      providers: eth.providers?.length,
+      selectedProvider: eth.selectedProvider
+    })
+
+    // Handle multiple providers (e.g., Brave + MetaMask)
+    if (eth.providers && eth.providers.length > 0) {
+      // Try to find MetaMask specifically
+      const metaMaskProvider = eth.providers.find((p: any) => p.isMetaMask)
+      if (metaMaskProvider) {
+        console.log('Using MetaMask provider from multiple providers')
+        return metaMaskProvider
+      }
+      // Otherwise use the first available provider
+      console.log('Using first available provider')
+      return eth.providers[0]
+    }
+
+    return eth
   }
 
   // ── Restore persisted session on mount ───────────────────────────────────
@@ -161,19 +185,26 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   const connectMetaMask = useCallback(async () => {
     setError(null)
     setConnecting(true)
+    
     try {
       const eth = getEthereum()
       if (!eth) throw new Error('MetaMask not found. Please install the MetaMask extension.')
 
+      console.log('Attempting to connect to MetaMask...')
+
       // Request account access — this opens the MetaMask popup
+      // No timeout here - let the user take their time to approve
       const accounts: string[] = await eth.request({ method: 'eth_requestAccounts' })
+      
       if (!accounts.length) throw new Error('No accounts returned from MetaMask.')
 
       const acc = ethers.getAddress(accounts[0])
+      console.log('Connected to account:', acc)
 
       // Get current chain
       const chainIdHex: string = await eth.request({ method: 'eth_chainId' })
       const id = parseInt(chainIdHex, 16)
+      console.log('Current chain ID:', id)
 
       setAddress(acc)
       setConnectedAddress(acc)
@@ -183,8 +214,19 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem('wallet-mode',    'metamask')
       localStorage.setItem('wallet-address', acc)
       localStorage.setItem('wallet-chainId', String(id))
+
+      console.log('MetaMask connection successful')
     } catch (err: any) {
-      const msg = err?.message ?? 'Connection failed'
+      console.error('MetaMask connection error:', err)
+      let msg = err?.message ?? 'Connection failed'
+      
+      // Provide more helpful error messages
+      if (err.code === 4001) {
+        msg = 'Connection rejected by user. Please approve the MetaMask popup.'
+      } else if (err.code === -32002) {
+        msg = 'MetaMask popup is already open. Please check your browser and approve or reject the request.'
+      }
+      
       setError(msg)
     } finally {
       setConnecting(false)
