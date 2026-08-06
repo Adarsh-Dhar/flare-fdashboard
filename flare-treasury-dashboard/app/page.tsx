@@ -197,6 +197,9 @@ export default function Page() {
       <p className="text-xs text-muted-foreground">
         All data fetched directly on-chain · No transactions · No private keys
       </p>
+      <p className="text-[11px] text-muted-foreground text-center py-2">
+        Informational only — not financial advice.
+      </p>
     </main>
   )
 }
