@@ -13,6 +13,9 @@ import networkRouter  from "./routes/network.js";
 const app = express();
 const PORT = process.env.PORT || 4000;
 
+// Trust proxy for Render reverse proxy
+app.set("trust proxy", 1);
+
 // ── CORS ────────────────────────────────────────────────────────────────────
 // Accept requests from the Next.js dev server (3001 / any port) and
 // any deployed frontend domain(s) set via FRONTEND_URL env var.
@@ -23,6 +26,7 @@ const allowedOrigins = [
   "http://localhost:3000",
   "http://localhost:3001",
   "http://localhost:3002",
+  "https://flare-fdashboard.vercel.app",
   ...(process.env.FRONTEND_URL || "").split(",").map((s) => s.trim()).filter(Boolean),
 ].filter(Boolean);
 
